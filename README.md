@@ -19,7 +19,7 @@ Master 2 IAMD — Gestion des Données Massives — Université de Djibouti
 7. [Organisation Git et répartition](#organisation-git-et-répartition)
 8. [Avancement](#avancement)
 9. [Limites](#limites)
-10. [Charte graphique](#charte-graphique)
+
 
 ---
 
