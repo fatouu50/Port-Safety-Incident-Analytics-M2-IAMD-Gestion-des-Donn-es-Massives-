@@ -20,8 +20,10 @@ import pandas as pd
 # le script marche quel que soit le dossier d'où on le lance.
 DOSSIER_ETL = Path(__file__).resolve().parent
 DOSSIER_DONNEES = DOSSIER_ETL.parent / "01_DATA_RAW"
-BASE = DOSSIER_ETL / "project_11_dwh.db"
-BASE_TEMP = DOSSIER_ETL / "project_11_dwh.tmp.db"   # base en construction (voir rollback)
+# Dossier de la base : 04_ETL par défaut ; le dashboard en ligne peut en imposer un autre (P11_DWH_DIR)
+DOSSIER_BASE = Path(os.environ.get("P11_DWH_DIR") or DOSSIER_ETL)
+BASE = DOSSIER_BASE / "project_11_dwh.db"
+BASE_TEMP = DOSSIER_BASE / "project_11_dwh.tmp.db"   # base en construction (voir rollback)
 
 # Les 5 sources, référentiels d'abord (même ordre que 03_SQL)
 TABLES = ["locations", "workers_synthetic", "equipment", "incidents", "safety_observations"]

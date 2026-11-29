@@ -4,7 +4,7 @@ Master 2 IAMD — Gestion des Données Massives — Université de Djibouti
 
 **Groupe 8 :** Mako Mohamed Aden & Fatouma Soubere Mahamoud
 
-**Dashboard en ligne :** https://projet11-port-safety.streamlit.app/
+**Dashboard en ligne :** https://port-safety.streamlit.app/
 
 ---
 
@@ -280,7 +280,7 @@ Le dashboard s'ouvre sur **http://localhost:8501**. Pour l'arrêter : `Ctrl+C` d
 - Trois boutons exportent en CSV les données filtrées.
 - En bas : la qualité des données (règles DQ01 à DQ12, rejets, dernier run de l'ETL, alertes connues).
 
-Version en ligne : https://projet11-port-safety.streamlit.app/
+Version en ligne : https://port-safety.streamlit.app/
 
 ### Étape 7 (facultative) — Schémas et rapport
 
