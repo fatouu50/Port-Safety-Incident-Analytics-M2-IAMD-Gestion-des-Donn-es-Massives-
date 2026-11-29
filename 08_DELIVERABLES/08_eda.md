@@ -54,4 +54,3 @@ Lire uniquement les tables MART a deux avantages. L'analyse utilise les mêmes c
 - **Score de risque.** Les pondérations 50 / 30 / 20 sont un choix du groupe : le sujet ne donne pas de formule. Le score compare les zones entre elles ; ce n'est pas une probabilité. *Source : `10_EXPECTED_KPIS/kpi_catalog.csv`, KPI3.*
 - **Taux par effectif.** Sans heures travaillées, le taux par rôle et par équipe ne mesure pas l'exposition réelle. L'équipe est celle de la fiche du travailleur, et non celle de l'heure de l'incident. *Source : notebook, conclusion ; `kpi_catalog.csv`, KPI6.*
 - **Données synthétiques.** Les tendances illustrent la méthode d'analyse. *Source : sujet, § 2.*
-- [À COMPLÉTER : relecture de cette section par Fatouma, auteure de l'analyse exploratoire]

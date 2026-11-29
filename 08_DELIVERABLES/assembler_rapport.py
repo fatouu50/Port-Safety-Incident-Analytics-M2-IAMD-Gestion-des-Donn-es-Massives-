@@ -121,13 +121,13 @@ PAGE_DE_GARDE = f"""
   </div>
   <div class="type">Rapport final</div>
   <div class="auteurs">
-    Présenté par<br>
+    Présenté par le groupe 8<br>
     <b>Mako Mohamed Aden</b><br>
     <b>Fatouma Soubere Mahamoud</b>
   </div>
   <div class="bas">
     Enseignant : Mr. MOHAMED ADEN<br>
-    Soutenance du 16 novembre 2026<br>
+    Soutenance du 28 novembre 2026<br>
     Toutes les données sont synthétiques : aucune donnée personnelle réelle n'est utilisée.
   </div>
 </div>

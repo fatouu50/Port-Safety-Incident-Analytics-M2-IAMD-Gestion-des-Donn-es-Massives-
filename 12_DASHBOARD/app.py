@@ -497,16 +497,22 @@ else:
     if run["message"]:
         st.caption(f"Message : {run['message']}")
 
-# --- Note sur les 2 alertes connues ---
+# --- Note sur les alertes connues (DQ09 n'apparaît qu'après le 28 novembre 2026 : historique figé) ---
 detail_dq10 = alertes.get("DQ10", "2026-05 +29.5 % vs 2026-04").replace(".", ",")
-st.markdown('<div class="section">Les 2 alertes connues</div>', unsafe_allow_html=True)
-st.markdown(
-    "<div class='a-venir'>"
+paragraphes = []
+if "DQ09" in alertes:
+    paragraphes.append(
+        f"<b>DQ09 : fraîcheur ({alertes['DQ09']}).</b> Les données s'arrêtent au 28 octobre 2026 et ne sont plus mises à jour : "
+        "passé 31 jours, la règle signale des données anciennes. C'est normal pour un historique figé ; "
+        "les chiffres du tableau de bord restent valables pour la période couverte.")
+paragraphes.append(
     f"<b>DQ10 : variation mensuelle ({detail_dq10}).</b> Mai dépasse le seuil de 25 % fixé par le groupe. "
-    "C'est un signal que le HSE doit analyser, pas une erreur de données : le pic de mai se voit aussi dans le graphique « Incidents par mois ».<br><br>"
+    "C'est un signal que le HSE doit analyser, pas une erreur de données : le pic de mai se voit aussi dans le graphique « Incidents par mois ».")
+paragraphes.append(
     "<b>DQ11 : home_area des engins.</b> Les valeurs (Yxx) ne correspondent à aucune zone (LOCxxx) : on ne peut pas relier les engins aux zones. "
-    "C'est une limite des données, connue et documentée ; les engins restent dans le Data Warehouse, sans lien vers les zones."
-    "</div>", unsafe_allow_html=True)
+    "C'est une limite des données, connue et documentée ; les engins restent dans le Data Warehouse, sans lien vers les zones.")
+st.markdown(f'<div class="section">Les {len(paragraphes)} alertes connues</div>', unsafe_allow_html=True)
+st.markdown("<div class='a-venir'>" + "<br><br>".join(paragraphes) + "</div>", unsafe_allow_html=True)
 
 st.caption("Source : tables MART et suivi qualité du Data Warehouse (données synthétiques). "
            "Les filtres s'appliquent aux graphiques ; les 3 KPI et la répartition par gravité portent sur toute la période.")

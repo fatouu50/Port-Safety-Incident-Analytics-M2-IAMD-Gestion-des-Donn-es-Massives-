@@ -71,4 +71,3 @@ La requête Q15 compare deux plans d'exécution. Pour un filtre sur la zone, SQL
 - La colonne `home_area` des engins n'a pas de clé étrangère : ses codes ne correspondent à aucune zone. *Source : `03_SQL/schema_sources.sql`.*
 - La requête Q05 bis exclut octobre par une date écrite en dur (`mois < '2026-10'`). Le Data Warehouse calcule la même exclusion de façon générale, en comparant les jours couverts aux jours du mois. *Source : `03_SQL/starter_queries.sql` ; `04_ETL/etl_pipeline.py`.*
 - Le taux de Q08 divise par le nombre de travailleurs, faute d'heures travaillées dans les sources. *Source : `03_SQL/starter_queries.sql`, Q08.*
-- [À COMPLÉTER : relecture de cette section par Fatouma, auteure du SQL]
