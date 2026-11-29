@@ -352,23 +352,9 @@ Quand une partie est terminée et testée, on ouvre une **Pull Request** vers `m
 - La politique d'accès est écrite, mais ni SQLite ni le cluster de démonstration ne l'appliquent.
 - Le pipeline est lancé à la main : aucun ordonnanceur ne le déclenche automatiquement.
 
-## Charte graphique
+## Licence
 
-Rose + violet + blanc, à parts égales : le violet structure (titres, texte fort), le rose anime (barres principales, filtres, accents), les fonds restent clairs.
+Le code de ce projet est publié sous licence MIT : voir le fichier [LICENSE](LICENSE).
+© 2026 Fatouma Soubere Mahamoud et Mako Mohamed Aden — Groupe 8, Master 2 IAMD, Université de Djibouti.
 
-| Couleur | Code | Rôle |
-|---|---|---|
-| Violet foncé | `#4A1D6E` | Titres, texte fort, incidents graves dans les graphiques |
-| Violet | `#7B3FA0` | Chiffres des cartes KPI, ligne de moyenne |
-| Rose | `#EE82B7` | Couleur principale du thème (filtres), barres principales |
-| Lavande | `#EDE4F5` | Fonds de cartes |
-| Rose pâle | `#FDEEF5` | Fond des cartes en alerte |
-| Blanc | `#FFFFFF` | Fond des cartes et des graphiques |
-| Gravité | `#D9C8EA` → `#A77BC9` → `#EE82B7` → `#9E1F5C` | LOW → MEDIUM → HIGH → CRITICAL |
-| Framboise | `#9E1F5C` | Valeurs en alerte, 1re barre d'un classement, mentions de filtre |
-| Mois incomplet | `#CFC8D6` | Octobre (s'arrête au 28) |
-| Statuts qualité | `#2E8B57` / `#D99A1B` | OK / ALERTE |
-
-Le bandeau du dashboard est un dégradé violet foncé → violet → rose, avec une photo du port à gauche et le logo de l'Université de Djibouti à droite. Le fond de page est une photo du terminal sous un voile clair. Le thème Streamlit est réglé dans `.streamlit/config.toml` (`primaryColor = "#EE82B7"`).
-
-Règles : jamais de texte rose sur fond blanc (illisible) ; la framboise est réservée à ce qui doit attirer l'œil ; les statuts qualité gardent vert et orange.
+Ne sont pas couverts par cette licence : le sujet (`00_BRIEF`) et les données synthétiques (`01_DATA_RAW`), fournis par l'enseignant dans le cadre du cours.
