@@ -28,11 +28,11 @@ Le tableau 13 montre que l'archive garde trois choses : les données brutes, les
 
 | Étape | Commande | Ce qu'elle montre | Résultat |
 |---|---|---|---|
-| Copier l'archive dans HDFS | `hdfs dfs -put` vers `/port_exam/project_11/` | L'archive est dans le cluster | [À COMPLÉTER : sortie de `hdfs dfs -ls -R`, fournie par Fatouma] |
-| Mesurer | `hdfs dfs -du -h` et `-count` | Taille et nombre de fichiers | [À COMPLÉTER : sortie de `-du -h` et `-count`] |
-| Contrôler les blocs | `hdfs fsck` | État des blocs et réplication | [À COMPLÉTER : sortie de `hdfs fsck`] |
-| Simuler une panne | `docker stop datanode1`, puis lecture d'un fichier | Le fichier reste lisible avec un seul DataNode | [À COMPLÉTER : résultat du test de panne] |
-| Comparer au manifeste | `python hdfs_verify.py` | Lignes et MD5 identiques dans HDFS | [À COMPLÉTER : sortie de `hdfs_verify.py`] |
+| Copier l'archive dans HDFS | `hdfs dfs -put` vers `/port_exam/project_11/` | L'archive est dans le cluster | Arborescence raw/, reference/, _manifest/ et curated/ (captures 1 et 2) |
+| Mesurer | `hdfs dfs -du -h` et `-count` | Taille et nombre de fichiers | 30 dossiers, 31 fichiers, 287 378 octets (capture 3) |
+| Contrôler les blocs | `hdfs fsck` | État des blocs et réplication | Status HEALTHY, réplication moyenne 2.0 (captures 4 et 5) |
+| Simuler une panne | `docker stop datanode1`, puis lecture d'un fichier | Le fichier reste lisible avec un seul DataNode | Fichier de mai lisible avec datanode1 arrêté (capture 6) |
+| Comparer au manifeste | `python hdfs_verify.py` | Lignes et MD5 identiques dans HDFS | 23 CSV sur 23 et 7 Parquet sur 7 identiques (captures 7 et 8) |
 
 Le tableau 14 décrit ce que chaque commande doit prouver. Un bloc est un morceau de fichier stocké sur un DataNode. Le test de panne est le plus parlant : on arrête un DataNode et on relit un fichier. Avec une réplication de 2, l'autre DataNode en possède une copie. Le script `hdfs_verify.py` relit chaque fichier depuis HDFS, recompte ses lignes, recalcule son empreinte MD5 et compare le tout au manifeste. *Source : `05_HDFS/hdfs_commands.txt` ; `05_HDFS/hdfs_verify.py`. Les résultats d'exécution ne sont pas dans le dépôt.*
 
@@ -50,9 +50,9 @@ Le tableau 14 décrit ce que chaque commande doit prouver. Un bloc est un morcea
 
 L'archive locale contient 23 fichiers CSV et un manifeste. Les totaux du manifeste sont égaux à ceux des sources : 1 400 incidents, 3 500 observations, 25 zones, 350 travailleurs et 40 engins. *Source : `05_HDFS/archive/_manifest/manifest.csv`, généré le 13 novembre 2026.*
 
-[À COMPLÉTER : résultat du chargement dans HDFS (nombre de fichiers, taille, réplication constatée, état « HEALTHY » ou non), à partir des sorties de Fatouma]
+Les sorties de la section 6.2 confirment le chargement. HDFS contient 31 fichiers (les 23 fichiers CSV, le manifeste et les 7 fichiers Parquet), soit 287 378 octets répartis dans 30 dossiers. La commande fsck indique Status: HEALTHY, une réplication moyenne de 2.0, 0 bloc sous-répliqué et 0 bloc manquant. Avec datanode1 arrêté, le fichier de mai reste lisible, et hdfs_verify.py trouve 23 fichiers CSV sur 23 et 7 fichiers Parquet sur 7 identiques à l'archive (captures 1 à 8).
 
-[À COMPLÉTER : capture de l'interface web du NameNode (http://localhost:9870), si Fatouma en fournit une]
+Les captures 9 et 10 montrent l'interface du NameNode (http://localhost:9870) : les 2 DataNodes sont « In service » et portent chacun 31 blocs ; le fichier de janvier apparaît avec une réplication de 2 et des blocs de 128 Mo.
 
 ## 6.5 Limites et hypothèses
 
@@ -60,4 +60,3 @@ L'archive locale contient 23 fichiers CSV et un manifeste. Les totaux du manifes
 - **Un seul ordinateur.** Les trois conteneurs tournent sur la même machine. La réplication protège contre l'arrêt d'un conteneur, pas contre la panne de l'ordinateur. *Source : `05_HDFS/docker-compose.yml`.*
 - **Droits d'accès désactivés.** Le cluster est configuré avec `dfs.permissions.enabled=false` : tout utilisateur peut tout lire. Or le dossier `raw/` est classé confidentiel (section 7). En production, il faudrait activer les droits et les listes d'accès. *Source : `05_HDFS/hadoop.env` ; `06_GOVERNANCE/GOVERNANCE_CHECKLIST.md`, § 2 et § 3.*
 - **Archive non suivie par git.** Le dossier `archive/` est recréé par les scripts et n'est pas versionné. *Source : `.gitignore`.*
-- [À COMPLÉTER : relecture de cette section par Fatouma, auteure de la partie HDFS, y compris les justifications de la section 6.3]

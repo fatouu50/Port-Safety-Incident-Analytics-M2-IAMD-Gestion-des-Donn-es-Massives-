@@ -78,7 +78,7 @@ Seuils = hypothèses du groupe, à valider avec le propriétaire métier.
 | Rejets | Tout rejet est tracé avec sa raison | DQ02 à DQ07 | Le propriétaire technique examine `stg_rejects` |
 | Disponibilité de la dernière bonne base | Une panne ne remplace jamais la base précédente | Base temporaire et rollback | `etl_run_log` : statut ECHEC |
 
-Le jeu actuel s'arrête au 28 octobre : la fraîcheur est OK à la date de la soutenance (16/11) et passera en
+Le jeu actuel s'arrête au 28 octobre : la fraîcheur est OK à la date de la soutenance (28/11) et passera en
 ALERTE à partir du 29 novembre 2026, ce qui est normal pour un historique figé.
 
 ## 6. Règles qualité (résumé)

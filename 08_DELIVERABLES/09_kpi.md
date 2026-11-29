@@ -6,7 +6,7 @@ Cette section rassemble les indicateurs du projet en un seul tableau. Le sujet d
 
 ## 9.2 Ce que nous avons fait
 
-Chaque KPI est décrit dans un catalogue : sa définition, son grain, sa formule, sa table MART, la décision qu'il sert et ses limites. Les valeurs sont calculées par le pipeline et rangées dans la table `mart_kpi_summary`. Le dashboard et le notebook lisent cette table : le chiffre est donc le même partout. *Source : `10_EXPECTED_KPIS/kpi_catalog.csv` ; `04_ETL/etl_pipeline.py`, étape 5.6.*
+Chaque KPI est décrit dans un catalogue : sa définition, son grain, sa formule, sa table MART, la décision qu'il sert et ses limites. Les valeurs sont calculées par le pipeline et rangées dans la table `mart_kpi_summary`. Le notebook lit cette table ; le dashboard recalcule ses 3 KPI sur les mêmes tables MART. *Source : `10_EXPECTED_KPIS/kpi_catalog.csv` ; `04_ETL/etl_pipeline.py`, étape 5.6.*
 
 **Tableau 20. Les 8 KPI du projet**
 
@@ -33,7 +33,7 @@ Un KPI doit pouvoir être expliqué en une phrase au service HSE. Trois choix de
 
 ## 9.4 Résultat
 
-Les valeurs calculées en SQL sur les sources (KPI1, KPI2, KPI4 et KPI6, section 3) sont identiques à celles du Data Warehouse. Le notebook (section 8) et le dashboard lisent les huit valeurs dans la même table. À chaque run, le pipeline les compare aux valeurs attendues et affiche le résultat. *Source : `04_ETL/etl_pipeline.py`, étapes 5.5 et 5.6 ; `03_SQL/starter_queries.sql` ; `07_EDA/eda_projet11.ipynb`.*
+Les valeurs calculées en SQL sur les sources (KPI1, KPI2, KPI4 et KPI6, section 3) sont identiques à celles du Data Warehouse. Le notebook (section 8) lit les huit valeurs dans cette table ; le dashboard en affiche trois. À chaque run, le pipeline les compare aux valeurs attendues et affiche le résultat. *Source : `04_ETL/etl_pipeline.py`, étapes 5.5 et 5.6 ; `03_SQL/starter_queries.sql` ; `07_EDA/eda_projet11.ipynb`.*
 
 Pour le service HSE, la lecture d'ensemble est la suivante. Le volume mensuel est stable (144 incidents), avec un pic en mai. Plus d'un incident sur cinq est grave. Le risque se concentre sur le parc à conteneurs. Aucun type d'incident ne domine : les six types pèsent entre 15,5 % et 18,1 %. Les écarts entre groupes de travailleurs sont modérés. *Source : `kpi_catalog.csv` ; `mart_recurring_incident_type`.*
 

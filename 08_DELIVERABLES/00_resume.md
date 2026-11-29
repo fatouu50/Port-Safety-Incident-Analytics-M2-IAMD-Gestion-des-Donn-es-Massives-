@@ -6,6 +6,6 @@ Nous avons construit une chaîne de traitement complète. Une base SQL vérifie 
 
 Huit indicateurs résument les résultats. Le terminal enregistre 144 incidents par mois complet, avec un pic en mai (171). Parmi les incidents, 22,3 % sont graves. Le risque se concentre sur le parc à conteneurs : la zone LOC015 obtient le score le plus élevé (95,4 sur 100). On compte 759 presque-accidents (near-miss). Le type d'incident le plus fréquent, le déversement, ne pèse que 18,1 % : aucun type ne domine. Les opérateurs de l'équipe A sont le groupe le plus exposé (4,84 incidents par travailleur).
 
-Nous recommandons au service HSE de renforcer les rondes sur le parc à conteneurs, de chercher la cause du pic de mai, de fixer un objectif sur les incidents graves et d'encourager la déclaration des presque-accidents. Un dashboard en ligne affiche ces indicateurs et l'état de la qualité des données.
+Nous recommandons au service HSE de renforcer les rondes sur le parc à conteneurs, de chercher la cause du pic de mai, de fixer un objectif sur les incidents graves et d'encourager la déclaration des presque-accidents. Un dashboard en ligne affiche les principaux indicateurs et l'état de la qualité des données.
 
 Les données sont synthétiques et de petit volume. Plusieurs définitions, comme « incident grave » ou le score de risque, sont des hypothèses du groupe, signalées dans chaque section.

@@ -831,7 +831,7 @@ afficher_controle("Aucun worker_id dans les MART", colonnes_interdites == 0,
 # Étape 5.6 : mart_kpi_summary, les 8 KPI en une seule table
 # ---------------------------------------------------------------------
 # Cette table ne recalcule rien depuis les faits : elle reprend les chiffres
-# des autres MART. Le dashboard lira ses 8 cartes ici.
+# des autres MART. Le notebook EDA lit les 8 KPI ici ; le dashboard en affiche 3.
 print()
 print("MART : mart_kpi_summary")
 
