@@ -286,8 +286,10 @@ Version en ligne : https://port-safety.streamlit.app/
 
 ```bash
 python 11_ARCHITECTURE/faire_schemas.py        # schémas du rapport
-python 08_DELIVERABLES/assembler_rapport.py    # rapport en PDF
+python 08_DELIVERABLES/assembler_rapport.py    # brouillon PDF à partir des sections .md
 ```
+
+La version de référence du rapport est `08_DELIVERABLES/rapport_final_projet.pdf` (30 pages). Sa mise en page finale (page de garde officielle, captures HDFS placées dans la section 6) a été faite après l'assemblage : `assembler_rapport.py` produit le même contenu, avec une mise en page plus simple.
 
 ### Récapitulatif
 

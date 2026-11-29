@@ -36,6 +36,38 @@ Le tableau 13 montre que l'archive garde trois choses : les données brutes, les
 
 Le tableau 14 décrit ce que chaque commande doit prouver. Un bloc est un morceau de fichier stocké sur un DataNode. Le test de panne est le plus parlant : on arrête un DataNode et on relit un fichier. Avec une réplication de 2, l'autre DataNode en possède une copie. Le script `hdfs_verify.py` relit chaque fichier depuis HDFS, recompte ses lignes, recalcule son empreinte MD5 et compare le tout au manifeste. *Source : `05_HDFS/hdfs_commands.txt` ; `05_HDFS/hdfs_verify.py`. Les résultats d'exécution ne sont pas dans le dépôt.*
 
+![Capture 1](images/hdfs/capture_1.png)
+
+**Capture 1. hdfs dfs -ls -R : début de l'arborescence (_manifest, curated/mart, raw)**
+
+![Capture 2](images/hdfs/capture_2.png)
+
+**Capture 2. hdfs dfs -ls -R : fin de l'arborescence (raw/safety_observations, reference)**
+
+![Capture 3](images/hdfs/capture_3.png)
+
+**Capture 3. hdfs dfs -du -h et hdfs dfs -count sur l'archive**
+
+![Capture 4](images/hdfs/capture_4.png)
+
+**Capture 4. hdfs fsck -files -blocks -locations : blocs et DataNodes de chaque fichier**
+
+![Capture 5](images/hdfs/capture_5.png)
+
+**Capture 5. hdfs fsck : résumé, Status HEALTHY et réplication moyenne 2.0**
+
+![Capture 6](images/hdfs/capture_6.png)
+
+**Capture 6. Test de panne : datanode1 arrêté, le fichier de mai reste lisible**
+
+![Capture 7](images/hdfs/capture_7.png)
+
+**Capture 7. python hdfs_verify.py : début de la vérification**
+
+![Capture 8](images/hdfs/capture_8.png)
+
+**Capture 8. python hdfs_verify.py : 23 fichiers sur 23 et 7 Parquet sur 7 identiques**
+
 ## 6.3 Pourquoi ces choix
 
 **Le rôle de HDFS.** Le Data Warehouse ne garde que la dernière version des données : il est reconstruit à chaque run. HDFS garde l'historique brut, mois par mois. Si une règle de calcul change, on peut reconstruire le Data Warehouse à partir de l'archive. *Source : `06_GOVERNANCE/lineage.csv`, liens L33 et L34 ; `04_ETL/etl_pipeline.py`.*
@@ -53,6 +85,14 @@ L'archive locale contient 23 fichiers CSV et un manifeste. Les totaux du manifes
 Les sorties de la section 6.2 confirment le chargement. HDFS contient 31 fichiers (les 23 fichiers CSV, le manifeste et les 7 fichiers Parquet), soit 287 378 octets répartis dans 30 dossiers. La commande fsck indique Status: HEALTHY, une réplication moyenne de 2.0, 0 bloc sous-répliqué et 0 bloc manquant. Avec datanode1 arrêté, le fichier de mai reste lisible, et hdfs_verify.py trouve 23 fichiers CSV sur 23 et 7 fichiers Parquet sur 7 identiques à l'archive (captures 1 à 8).
 
 Les captures 9 et 10 montrent l'interface du NameNode (http://localhost:9870) : les 2 DataNodes sont « In service » et portent chacun 31 blocs ; le fichier de janvier apparaît avec une réplication de 2 et des blocs de 128 Mo.
+
+![Capture 9](images/hdfs/capture_9.png)
+
+**Capture 9. Interface du NameNode, onglet Datanodes : 2 DataNodes en service**
+
+![Capture 10](images/hdfs/capture_10.png)
+
+**Capture 10. Interface du NameNode : fichier de janvier, réplication 2, blocs de 128 Mo**
 
 ## 6.5 Limites et hypothèses
 
