@@ -6,9 +6,12 @@ Lancement depuis la racine du projet :  streamlit run 12_DASHBOARD/app.py
 """
 import base64
 import html
+import os
 import sqlite3
 import subprocess
 import sys
+import tempfile
+import threading
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -16,7 +19,6 @@ import pandas as pd
 import streamlit as st
 
 DOSSIER_DASHBOARD = Path(__file__).resolve().parent
-BASE_DWH = DOSSIER_DASHBOARD.parent / "04_ETL" / "project_11_dwh.db"
 PIPELINE = DOSSIER_DASHBOARD.parent / "04_ETL" / "etl_pipeline.py"
 CATALOGUE_REGLES = DOSSIER_DASHBOARD.parent / "06_GOVERNANCE" / "data_quality_rules.csv"
 LOGO = DOSSIER_DASHBOARD / "assets" / "logo_ud.jpg"
@@ -30,22 +32,64 @@ st.set_page_config(page_title="Projet 11 – Port Safety & Incident Analytics", 
 # Si la base n'existe pas (premier lancement, Streamlit Cloud), on la construit avec le pipeline.
 # Ce test doit venir avant sqlite3.connect, qui créerait sinon un fichier vide.
 # Une base ne contenant que le journal d'un échec (sans tables MART) compte comme absente.
-def base_prete():
-    if not BASE_DWH.exists():
+# Deux emplacements possibles : 04_ETL (en local), sinon un dossier temporaire du serveur,
+# au cas où le dossier du dépôt refuse l'écriture en ligne (« attempt to write a readonly database »).
+DOSSIERS_BASE = [DOSSIER_DASHBOARD.parent / "04_ETL", Path(tempfile.gettempdir()) / "projet11_dwh"]
+
+
+def base_prete(base):
+    if not base.exists():
         return False
-    test = sqlite3.connect(f"file:{BASE_DWH.as_posix()}?mode=ro", uri=True)
     try:
-        return test.execute("SELECT 1 FROM sqlite_master WHERE name = 'mart_kpi_summary'").fetchone() is not None
-    finally:
-        test.close()
+        test = sqlite3.connect(f"file:{base.as_posix()}?mode=ro", uri=True)
+        try:
+            return test.execute("SELECT 1 FROM sqlite_master WHERE name = 'mart_kpi_summary'").fetchone() is not None
+        finally:
+            test.close()
+    except sqlite3.Error:
+        return False
 
 
-if not base_prete():
+def base_disponible():
+    """Première base prête parmi les emplacements possibles, sinon None."""
+    for dossier in DOSSIERS_BASE:
+        if base_prete(dossier / "project_11_dwh.db"):
+            return dossier / "project_11_dwh.db"
+    return None
+
+
+@st.cache_resource
+def verrou_construction():
+    """Un seul verrou pour tout le serveur : il est partagé par tous les visiteurs."""
+    return threading.Lock()
+
+
+def construire_base():
+    """Lance le pipeline une seule fois, même si plusieurs visiteurs ouvrent la page en même temps
+    (sans verrou, deux pipelines écrivaient la même base temporaire). Essaie 04_ETL, puis le dossier
+    temporaire si l'écriture échoue. Renvoie le journal du dernier essai."""
+    with verrou_construction():
+        if base_disponible():       # un autre visiteur vient de la construire
+            return None
+        resultat = None
+        for dossier in DOSSIERS_BASE:
+            dossier.mkdir(parents=True, exist_ok=True)
+            resultat = subprocess.run([sys.executable, str(PIPELINE)], capture_output=True, text=True,
+                                      env={**os.environ, "P11_DWH_DIR": str(dossier)})
+            if base_prete(dossier / "project_11_dwh.db"):
+                break
+        return resultat
+
+
+BASE_DWH = base_disponible()
+if BASE_DWH is None:
     with st.spinner("Première ouverture : construction du Data Warehouse (environ 2 s)..."):
-        resultat = subprocess.run([sys.executable, str(PIPELINE)], capture_output=True, text=True)
-    if resultat.returncode != 0 or not base_prete():
-        st.error("La construction du Data Warehouse a échoué.")
-        st.code(resultat.stdout[-1500:] + resultat.stderr[-1500:])
+        resultat = construire_base()
+    BASE_DWH = base_disponible()
+    if BASE_DWH is None:
+        st.error("La construction du Data Warehouse a échoué. Rechargez la page dans quelques secondes.")
+        if resultat is not None:
+            st.code(resultat.stdout[-1500:] + resultat.stderr[-1500:])
         st.stop()
 
 @st.cache_data(ttl=600)
@@ -497,16 +541,22 @@ else:
     if run["message"]:
         st.caption(f"Message : {run['message']}")
 
-# --- Note sur les 2 alertes connues ---
+# --- Note sur les alertes connues (DQ09 n'apparaît qu'après le 28 novembre 2026 : historique figé) ---
 detail_dq10 = alertes.get("DQ10", "2026-05 +29.5 % vs 2026-04").replace(".", ",")
-st.markdown('<div class="section">Les 2 alertes connues</div>', unsafe_allow_html=True)
-st.markdown(
-    "<div class='a-venir'>"
+paragraphes = []
+if "DQ09" in alertes:
+    paragraphes.append(
+        f"<b>DQ09 : fraîcheur ({alertes['DQ09']}).</b> Les données s'arrêtent au 28 octobre 2026 et ne sont plus mises à jour : "
+        "passé 31 jours, la règle signale des données anciennes. C'est normal pour un historique figé ; "
+        "les chiffres du tableau de bord restent valables pour la période couverte.")
+paragraphes.append(
     f"<b>DQ10 : variation mensuelle ({detail_dq10}).</b> Mai dépasse le seuil de 25 % fixé par le groupe. "
-    "C'est un signal que le HSE doit analyser, pas une erreur de données : le pic de mai se voit aussi dans le graphique « Incidents par mois ».<br><br>"
+    "C'est un signal que le HSE doit analyser, pas une erreur de données : le pic de mai se voit aussi dans le graphique « Incidents par mois ».")
+paragraphes.append(
     "<b>DQ11 : home_area des engins.</b> Les valeurs (Yxx) ne correspondent à aucune zone (LOCxxx) : on ne peut pas relier les engins aux zones. "
-    "C'est une limite des données, connue et documentée ; les engins restent dans le Data Warehouse, sans lien vers les zones."
-    "</div>", unsafe_allow_html=True)
+    "C'est une limite des données, connue et documentée ; les engins restent dans le Data Warehouse, sans lien vers les zones.")
+st.markdown(f'<div class="section">Les {len(paragraphes)} alertes connues</div>', unsafe_allow_html=True)
+st.markdown("<div class='a-venir'>" + "<br><br>".join(paragraphes) + "</div>", unsafe_allow_html=True)
 
 st.caption("Source : tables MART et suivi qualité du Data Warehouse (données synthétiques). "
            "Les filtres s'appliquent aux graphiques ; les 3 KPI et la répartition par gravité portent sur toute la période.")
